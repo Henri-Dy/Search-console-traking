@@ -89,10 +89,10 @@ const CONFIG = {
   // Remplacez ces valeurs par vos propres identifiants Google Cloud
 
   /** Votre Client ID OAuth 2.0 (format: xxxx.apps.googleusercontent.com) */
-  GOOGLE_CLIENT_ID: 'VOTRE_CLIENT_ID.apps.googleusercontent.com',
+  GOOGLE_CLIENT_ID: '844543231282-ud248fa0scavrdkuljhl8vd2qqj5mqbp.apps.googleusercontent.com',
 
   /** Votre clé API Google Cloud */
-  GOOGLE_API_KEY: 'VOTRE_API_KEY',
+  GOOGLE_API_KEY: 'AIzaSyDW4tNRPUKI92a7T6UawQoxLZ5-irlV0Ag',
 
   // ─── Scopes OAuth (permissions demandées) ──────────────────────────────────
   /** Accès en lecture seule aux données Search Console */
