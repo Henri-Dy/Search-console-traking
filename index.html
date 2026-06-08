@@ -36,26 +36,26 @@
 
     <!-- Notice de configuration (masquée par défaut) -->
     <div id="config-notice" class="config-notice" hidden role="alert">
-      <strong>⚠️ Configuration requise</strong>
-      Ouvrez <code>config.js</code> et remplacez <code>VOTRE_CLIENT_ID</code> et <code>VOTRE_API_KEY</code>
-      par vos identifiants Google Cloud. Consultez les commentaires dans ce fichier pour le guide complet.
+      <strong>⚠️ System requirements</strong>
+      Open <code>config.js</code> and replace <code>YOUR_CLIENT_ID</code> and <code>YOUR_API_KEY</code>
+      with your Google Cloud credentials. Consult the comments in this file for the complete guide.
     </div>
 
     <!-- ─── État 1 : Connexion ─────────────────────────────────────────────── -->
     <div id="state-auth" role="region" aria-label="Connexion">
       <div class="auth-card">
-        <h1>Rapport SEO</h1>
-        <p>Connectez-vous avec votre compte Google pour accéder à vos données Search Console.</p>
+        <h1>SEO Report Generator</h1>
+        <p>Log in with your Google account to access your Search Console data.</p>
 
         <div class="auth-permissions">
-          <p>Permissions demandées :</p>
+          <p>Permissions requested:</p>
           <ul class="permissions-list">
-            <li>Lecture des propriétés Search Console</li>
-            <li>Accès aux données de performance (requêtes, pages, pays, appareils)</li>
+            <li>Read Search Console properties</li>
+            <li>Access performance data (queries, pages, countries, devices)</li>
           </ul>
         </div>
 
-        <button id="btn-signin" class="btn btn-google" disabled aria-label="Se connecter avec Google">
+        <button id="btn-signin" class="btn btn-google" disabled aria-label="Sign in with Google">
           <!-- Icône Google SVG officielle -->
           <svg class="google-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true">
             <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -63,7 +63,7 @@
             <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
             <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
           </svg>
-          Chargement…
+          Loading...
         </button>
       </div>
     </div>
@@ -71,34 +71,34 @@
     <!-- ─── État 2 : Formulaire ────────────────────────────────────────────── -->
     <div id="state-form" hidden role="region" aria-label="Configuration du rapport">
       <div class="form-card">
-        <h2>Configurer le rapport</h2>
+        <h2>Configure report</h2>
 
         <!-- Site -->
         <div class="form-section">
-          <span class="form-section-label">Propriété Search Console</span>
-          <select id="site-select" aria-label="Sélectionner un site" disabled>
-            <option value="">Chargement…</option>
+          <span class="form-section-label">Search Console Property</span>
+          <select id="site-select" aria-label="Select a site" disabled>
+            <option value="">Loading...</option>
           </select>
         </div>
 
         <!-- Période -->
         <div class="form-section">
-          <span class="form-section-label">Période d'analyse</span>
+          <span class="form-section-label">Analysis period</span>
           <div class="form-row">
             <div class="form-group">
-              <label for="date-start">Date de début</label>
+              <label for="date-start">Start date</label>
               <input
                 type="date"
                 id="date-start"
-                aria-label="Date de début de la période"
+                aria-label="Start date of the period"
               />
             </div>
             <div class="form-group">
-              <label for="date-end">Date de fin</label>
+              <label for="date-end">End date</label>
               <input
                 type="date"
                 id="date-end"
-                aria-label="Date de fin de la période"
+                aria-label="End date of the period"
               />
             </div>
           </div>
@@ -106,33 +106,33 @@
 
         <!-- Bouton génération -->
         <button id="btn-generate" class="btn btn-primary btn-generate">
-          Générer le rapport
+          Generate report
         </button>
       </div>
     </div>
 
     <!-- ─── État 3 : Chargement ────────────────────────────────────────────── -->
-    <div id="state-loading" hidden role="region" aria-label="Chargement en cours" aria-live="polite">
+    <div id="state-loading" hidden role="region" aria-label="Loading in progress" aria-live="polite">
       <div class="loading-card">
         <div class="spinner" aria-hidden="true"></div>
-        <p id="loading-text">Connexion à Search Console…</p>
+        <p id="loading-text">Loading...</p>
       </div>
     </div>
 
     <!-- ─── État 4 : Rapport ───────────────────────────────────────────────── -->
-    <div id="state-report" hidden role="region" aria-label="Rapport SEO généré">
+    <div id="state-report" hidden role="region" aria-label="Generated report">
 
       <!-- Actions d'export -->
       <div class="report-actions">
-        <span class="report-actions-label">Exporter :</span>
-        <button id="btn-download-pdf" class="btn btn-primary btn-sm" aria-label="Télécharger le rapport en PDF">
-          Télécharger PDF
+        <span class="report-actions-label">Export :</span>
+        <button id="btn-download-pdf" class="btn btn-primary btn-sm" aria-label="Download PDF report">
+          Download PDF
         </button>
-        <button id="btn-download-json" class="btn btn-secondary btn-sm" aria-label="Exporter les données en JSON">
-          Exporter JSON
+        <button id="btn-download-json" class="btn btn-secondary btn-sm" aria-label="Download JSON data">
+          Download JSON
         </button>
-        <button id="btn-new-report" class="btn btn-secondary btn-sm" aria-label="Créer un nouveau rapport">
-          Nouveau rapport
+        <button id="btn-new-report" class="btn btn-secondary btn-sm" aria-label="Create a new report">
+          New report
         </button>
       </div>
 
@@ -145,10 +145,10 @@
     <div id="state-error" hidden role="alert" aria-live="assertive">
       <div class="error-card">
         <div class="error-icon" aria-hidden="true">⚠</div>
-        <h2>Une erreur est survenue</h2>
-        <p>Impossible de compléter l'opération.</p>
+        <h2>An error occurred</h2>
+        <p>Unable to complete the operation.</p>
         <div id="error-message"></div>
-        <button id="btn-retry" class="btn btn-primary">Réessayer</button>
+        <button id="btn-retry" class="btn btn-primary">Retry</button>
       </div>
     </div>
 
@@ -156,7 +156,7 @@
 
   <!-- ─── Footer ───────────────────────────────────────────────────────────── -->
   <footer class="app-footer">
-    <p>SEO Report Generator — Données Google Search Console</p>
+    <p>SEO Report Generator — Google Search Console data</p>
   </footer>
 
 </div>

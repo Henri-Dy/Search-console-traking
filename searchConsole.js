@@ -1,13 +1,13 @@
 /**
  * searchConsole.js
- * Module de communication avec l'API Google Search Console
- * Récupère toutes les données SEO nécessaires au rapport
+ * Communication module with the Google Search Console API
+ * Fetches all SEO data needed for the report
  */
 
 import CONFIG from './config.js';
 
 /**
- * Formate une date en string ISO pour l'API (YYYY-MM-DD)
+ * Format a date as an ISO string for the API (YYYY-MM-DD)
  * @param {Date} date
  * @returns {string}
  */
@@ -16,9 +16,9 @@ const formatDate = (date) => {
 };
 
 /**
- * Calcule la période précédente de même durée
- * @param {string} startDate - Date de début (YYYY-MM-DD)
- * @param {string} endDate - Date de fin (YYYY-MM-DD)
+ * Calculate the previous period of equal duration
+ * @param {string} startDate - Start date (YYYY-MM-DD)
+ * @param {string} endDate - End date (YYYY-MM-DD)
  * @returns {{ prevStart: string, prevEnd: string }}
  */
 const getPreviousPeriod = (startDate, endDate) => {
@@ -40,9 +40,9 @@ const getPreviousPeriod = (startDate, endDate) => {
 };
 
 /**
- * Effectue une requête POST vers l'API Search Console (searchAnalytics)
- * @param {string} siteUrl - URL de la propriété Search Console
- * @param {Object} requestBody - Corps de la requête
+ * Perform a POST request to the Search Console API (searchAnalytics)
+ * @param {string} siteUrl - Search Console property URL
+ * @param {Object} requestBody - Request body
  * @returns {Promise<Object>}
  */
 const _searchAnalyticsQuery = async (siteUrl, requestBody) => {
@@ -55,7 +55,7 @@ const _searchAnalyticsQuery = async (siteUrl, requestBody) => {
 };
 
 /**
- * Récupère les métriques globales pour une période donnée
+ * Fetch overall metrics for a given period
  * @param {string} siteUrl
  * @param {string} startDate
  * @param {string} endDate
@@ -69,7 +69,7 @@ const _getOverallMetrics = async (siteUrl, startDate, endDate) => {
     searchType: CONFIG.API.SEARCH_TYPE,
   });
 
-  // Si aucune donnée, retourner des zéros
+  // If no data, return zeros
   if (!result.rows || result.rows.length === 0) {
     return { clicks: 0, impressions: 0, ctr: 0, position: 0 };
   }
@@ -84,7 +84,7 @@ const _getOverallMetrics = async (siteUrl, startDate, endDate) => {
 };
 
 /**
- * Récupère les données agrégées par une dimension spécifique
+ * Fetch data aggregated by a specific dimension
  * @param {string} siteUrl
  * @param {string} startDate
  * @param {string} endDate
@@ -105,11 +105,11 @@ const _getByDimension = async (siteUrl, startDate, endDate, dimension, rowLimit 
   return result.rows || [];
 };
 
-// ─── API publique ────────────────────────────────────────────────────────────
+// ─── Public API ──────────────────────────────────────────────────────────────
 
 const SearchConsole = {
   /**
-   * Récupère la liste des sites Search Console accessibles
+   * Fetch the list of accessible Search Console sites
    * @returns {Promise<Array<{ siteUrl, permissionLevel }>>}
    */
   getSites: async () => {
@@ -119,27 +119,27 @@ const SearchConsole = {
     });
 
     const sites = response.result.siteEntry || [];
-    console.log(`[SearchConsole] ${sites.length} site(s) trouvé(s)`);
+    console.log(`[SearchConsole] ${sites.length} site(s) found`);
     return sites;
   },
 
   /**
-   * Récupère l'ensemble des données SEO pour une période
-   * Effectue toutes les requêtes en parallèle pour optimiser les performances
+   * Fetch all SEO data for a period
+   * All requests are fired in parallel for optimal performance
    *
-   * @param {string} siteUrl - URL de la propriété
-   * @param {string} startDate - Date début (YYYY-MM-DD)
-   * @param {string} endDate - Date fin (YYYY-MM-DD)
-   * @returns {Promise<Object>} Objet complet avec toutes les métriques
+   * @param {string} siteUrl - Property URL
+   * @param {string} startDate - Start date (YYYY-MM-DD)
+   * @param {string} endDate - End date (YYYY-MM-DD)
+   * @returns {Promise<Object>} Complete object with all metrics
    */
   fetchAllData: async (siteUrl, startDate, endDate) => {
-    console.log(`[SearchConsole] Récupération des données pour ${siteUrl} du ${startDate} au ${endDate}`);
+    console.log(`[SearchConsole] Fetching data for ${siteUrl} from ${startDate} to ${endDate}`);
 
-    // Calculer la période précédente
+    // Calculate the previous period
     const { prevStart, prevEnd } = getPreviousPeriod(startDate, endDate);
-    console.log(`[SearchConsole] Période précédente: ${prevStart} → ${prevEnd}`);
+    console.log(`[SearchConsole] Previous period: ${prevStart} → ${prevEnd}`);
 
-    // Lancer toutes les requêtes en parallèle
+    // Fire all requests in parallel
     const [
       currentMetrics,
       previousMetrics,
@@ -149,24 +149,24 @@ const SearchConsole = {
       devices,
       searchAppearances,
     ] = await Promise.all([
-      // Métriques globales période actuelle
+      // Overall metrics — current period
       _getOverallMetrics(siteUrl, startDate, endDate),
-      // Métriques globales période précédente
+      // Overall metrics — previous period
       _getOverallMetrics(siteUrl, prevStart, prevEnd),
-      // Top requêtes
+      // Top queries
       _getByDimension(siteUrl, startDate, endDate, CONFIG.API.DIMENSIONS.QUERY, 20),
       // Top pages
       _getByDimension(siteUrl, startDate, endDate, CONFIG.API.DIMENSIONS.PAGE, 20),
-      // Répartition par pays
+      // Country breakdown
       _getByDimension(siteUrl, startDate, endDate, CONFIG.API.DIMENSIONS.COUNTRY, 20),
-      // Répartition par appareil
+      // Device breakdown
       _getByDimension(siteUrl, startDate, endDate, CONFIG.API.DIMENSIONS.DEVICE, 10),
-      // Apparence dans les résultats (peut ne pas être disponible)
+      // Search appearance (may not be available)
       _getByDimension(siteUrl, startDate, endDate, CONFIG.API.DIMENSIONS.SEARCH_APPEARANCE, 10)
-        .catch(() => []), // Ne pas bloquer si non disponible
+        .catch(() => []), // Do not block if unavailable
     ]);
 
-    // Calculer les variations entre les deux périodes
+    // Calculate variations between the two periods
     const comparison = SearchConsole.calculateVariations(currentMetrics, previousMetrics);
 
     return {
@@ -186,10 +186,10 @@ const SearchConsole = {
   },
 
   /**
-   * Calcule les variations en pourcentage entre deux périodes
-   * @param {Object} current - Métriques actuelles
-   * @param {Object} previous - Métriques précédentes
-   * @returns {Object} Variations calculées
+   * Calculate percentage variations between two periods
+   * @param {Object} current - Current metrics
+   * @param {Object} previous - Previous metrics
+   * @returns {Object} Calculated variations
    */
   calculateVariations: (current, previous) => {
     const calcVariation = (curr, prev) => {
@@ -216,16 +216,16 @@ const SearchConsole = {
       position: {
         current: current.position,
         previous: previous.position,
-        // Pour la position, une baisse est positive (on remonte)
+        // For position, a decrease is positive (ranking improves)
         variation: calcVariation(previous.position, current.position),
       },
     };
   },
 
   /**
-   * Normalise les lignes retournées par l'API
-   * @param {Array} rows - Lignes brutes de l'API
-   * @returns {Array} Lignes normalisées
+   * Normalize rows returned by the API
+   * @param {Array} rows - Raw API rows
+   * @returns {Array} Normalized rows
    */
   formatRows: (rows) => {
     return rows.map((row) => ({

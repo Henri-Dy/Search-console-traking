@@ -1,113 +1,127 @@
 /**
  * config.js
- * Configuration centrale de l'application SEO Report Generator
+ * Central configuration for the SEO Report Generator application
  *
  * ============================================================
- * GUIDE DE CONFIGURATION GOOGLE CLOUD
+ * GOOGLE CLOUD CONFIGURATION GUIDE — PUBLIC ACCESS
  * ============================================================
  *
- * ÉTAPE 1 — Créer un projet Google Cloud
+ * STEP 1 — Create a Google Cloud project
  * ----------------------------------------
- * 1. Rendez-vous sur https://console.cloud.google.com/
- * 2. Cliquez sur le sélecteur de projet (en haut à gauche)
- * 3. Cliquez sur "Nouveau projet"
- * 4. Donnez un nom au projet (ex: "SEO Report Generator")
- * 5. Cliquez sur "Créer"
- * 6. Attendez la création et sélectionnez ce nouveau projet
+ * 1. Go to https://console.cloud.google.com/
+ * 2. Click on the project selector (top left)
+ * 3. Click "New project"
+ * 4. Give the project a name (e.g. "SEO Report Generator")
+ * 5. Click "Create"
+ * 6. Wait for creation and select this new project
  *
- * ÉTAPE 2 — Activer l'API Google Search Console
+ * STEP 2 — Enable the Google Search Console API
  * -----------------------------------------------
- * 1. Dans le menu latéral, allez dans "API et services" > "Bibliothèque"
- * 2. Recherchez "Google Search Console API"
- * 3. Cliquez sur le résultat "Google Search Console API"
- * 4. Cliquez sur "Activer"
- * 5. Attendez l'activation (quelques secondes)
+ * 1. In the side menu, go to "APIs & Services" > "Library"
+ * 2. Search for "Google Search Console API"
+ * 3. Click on the "Google Search Console API" result
+ * 4. Click "Enable"
  *
- * ÉTAPE 3 — Configurer l'écran de consentement OAuth
- * ---------------------------------------------------
- * 1. Allez dans "API et services" > "Écran de consentement OAuth"
- * 2. Choisissez "Externe" si vous testez avec des comptes Google personnels
- * 3. Remplissez les champs obligatoires :
- *    - Nom de l'application : "SEO Report Generator"
- *    - E-mail d'assistance utilisateur : votre email
- *    - Coordonnées du développeur : votre email
- * 4. Cliquez sur "Enregistrer et continuer"
- * 5. Sur l'écran "Champs d'application", cliquez "Ajouter ou supprimer des champs d'application"
- *    - Ajoutez : https://www.googleapis.com/auth/webmasters.readonly
- *    - Ajoutez : https://www.googleapis.com/auth/webmasters
- * 6. Cliquez "Enregistrer et continuer"
- * 7. Ajoutez votre adresse email comme "Utilisateur test"
- * 8. Finalisez la configuration
+ * STEP 3 — Configure the OAuth consent screen (PUBLIC ACCESS)
+ * ------------------------------------------------------------
+ * 1. Go to "APIs & Services" > "OAuth consent screen"
+ * 2. Choose "External" → click "Create"
+ * 3. Fill in the required fields:
+ *    - App name: "SEO Report Generator"
+ *    - User support email: your email
+ *    - Developer contact info: your email
+ * 4. Click "Save and continue"
+ * 5. On the "Scopes" screen:
+ *    - Click "Add or remove scopes"
+ *    - Add: https://www.googleapis.com/auth/webmasters.readonly
+ *    - Click "Update" then "Save and continue"
+ * 6. On the "Test users" screen: skip and click "Save and continue"
+ * 7. Back on the OAuth dashboard, click:
+ *    ★ "PUBLISH APP" → confirm with "Confirm"
+ *    → Status changes from "Testing" to "In production"
+ *    → Any Google user can now sign in
  *
- * ÉTAPE 4 — Créer les identifiants OAuth 2.0
- * -------------------------------------------
- * 1. Allez dans "API et services" > "Identifiants"
- * 2. Cliquez sur "+ CRÉER DES IDENTIFIANTS" > "ID client OAuth"
- * 3. Type d'application : "Application Web"
- * 4. Nom : "SEO Report Web Client"
- * 5. Sous "Origines JavaScript autorisées", ajoutez :
- *    - http://localhost (pour les tests)
- *    - http://localhost:8080
- *    - http://127.0.0.1:8080
- * 6. Sous "URI de redirection autorisés", ajoutez :
- *    - http://localhost:8080
- *    - http://localhost:8080/index.html
- * 7. Cliquez sur "Créer"
- * 8. Copiez le "Client ID" affiché → collez-le dans GOOGLE_CLIENT_ID ci-dessous
+ * NOTE: Google may request app verification if you use "sensitive" scopes.
+ * For webmasters.readonly, verification is generally required above 100 users.
+ * Below that threshold, the app works with an "App not verified" warning that
+ * the user can bypass by clicking "Advanced" > "Go to SEO Report Generator".
  *
- * ÉTAPE 5 — Créer une clé API
- * ----------------------------
- * 1. Allez dans "API et services" > "Identifiants"
- * 2. Cliquez sur "+ CRÉER DES IDENTIFIANTS" > "Clé API"
- * 3. Copiez la clé générée → collez-la dans GOOGLE_API_KEY ci-dessous
- * 4. (Recommandé) Cliquez sur "Restreindre la clé" :
- *    - Restrictions d'application : "Référents HTTP" → ajoutez localhost:8080
- *    - Restrictions d'API : sélectionnez "Google Search Console API"
- *
- * ÉTAPE 6 — Lancer l'application en local
+ * STEP 4 — Create OAuth 2.0 credentials
  * ----------------------------------------
- * Option A — Python (recommandé) :
- *   cd seo-report-app
+ * 1. Go to "APIs & Services" > "Credentials"
+ * 2. Click "+ CREATE CREDENTIALS" > "OAuth client ID"
+ * 3. Application type: "Web application"
+ * 4. Name: "SEO Report Web Client"
+ * 5. Under "Authorized JavaScript origins", add YOUR production domain:
+ *    - https://your-domain.com
+ *    - https://www.your-domain.com
+ *    And for local testing:
+ *    - http://localhost:8080
+ * 6. Under "Authorized redirect URIs", add:
+ *    - https://your-domain.com
+ *    - https://your-domain.com/index.html
+ *    - http://localhost:8080  (for testing)
+ *    ⚠️ Do NOT add domain restrictions on the Client ID itself in Google Cloud
+ *       Console — authorized origins are sufficient.
+ * 7. Click "Create"
+ * 8. Copy the "Client ID" → paste it into GOOGLE_CLIENT_ID below
+ *
+ * STEP 5 — Create an API key WITHOUT restrictions
+ * -------------------------------------------------
+ * 1. Go to "APIs & Services" > "Credentials"
+ * 2. Click "+ CREATE CREDENTIALS" > "API key"
+ * 3. Copy the generated key → paste it into GOOGLE_API_KEY below
+ * 4. Click "Edit API key"
+ *    - Under "Application restrictions": choose "None"
+ *      (or "HTTP referrers" with your domain to limit abuse)
+ *    - Under "API restrictions": select "Restrict key"
+ *      → check only "Google Search Console API"
+ *    → This allows any visitor to use the key for Discovery,
+ *      but it can only call Search Console (not Gmail, Drive, etc.)
+ *
+ * STEP 6 — Deploy to public hosting
+ * ------------------------------------
+ * Option A — GitHub Pages (free):
+ *   git init && git add . && git commit -m "init"
+ *   → Create a GitHub repo, push, enable Pages in Settings > Pages
+ *   → Add https://your-username.github.io to OAuth origins
+ *
+ * Option B — Netlify (free):
+ *   → Drag and drop the folder onto https://app.netlify.com/drop
+ *   → Add the Netlify URL to OAuth origins
+ *
+ * Option C — Local server for testing:
  *   python3 -m http.server 8080
- *   → Ouvrez http://localhost:8080
+ *   → http://localhost:8080
  *
- * Option B — Node.js :
- *   npx serve . -p 8080
- *   → Ouvrez http://localhost:8080
- *
- * Option C — VS Code :
- *   Installez l'extension "Live Server"
- *   Clic droit sur index.html > "Open with Live Server"
- *
- * IMPORTANT : Ne jamais ouvrir index.html directement via file:// dans le navigateur,
- * Google OAuth ne fonctionne pas sans un serveur HTTP.
  * ============================================================
  */
 
 const CONFIG = {
-  // ─── Identifiants Google OAuth 2.0 ─────────────────────────────────────────
-  // Remplacez ces valeurs par vos propres identifiants Google Cloud
+  // ─── Google OAuth 2.0 Credentials ──────────────────────────────────────────
+  // Replace these values with your own Google Cloud credentials
 
-  /** Votre Client ID OAuth 2.0 (format: xxxx.apps.googleusercontent.com) */
-  GOOGLE_CLIENT_ID: '844543231282-ud248fa0scavrdkuljhl8vd2qqj5mqbp.apps.googleusercontent.com',
+  /** Your OAuth 2.0 Client ID (format: xxxx.apps.googleusercontent.com) */
+  GOOGLE_CLIENT_ID: '111727413246-n3fvrmj11t850teuoqg62jks3jag27vj.apps.googleusercontent.com',
 
-  /** Votre clé API Google Cloud */
-  GOOGLE_API_KEY: 'AIzaSyDW4tNRPUKI92a7T6UawQoxLZ5-irlV0Ag',
+  /** Your Google Cloud API key (no application restriction for public access) */
+  GOOGLE_API_KEY: 'AIzaSyD57aCtr2nlVnmvTuWayRE9-Og_fER4ltg',
+  
 
-  // ─── Scopes OAuth (permissions demandées) ──────────────────────────────────
-  /** Accès en lecture seule aux données Search Console */
+  // ─── OAuth Scopes (requested permissions) ──────────────────────────────────
+  /** Read-only access to Search Console data */
   SCOPES: 'https://www.googleapis.com/auth/webmasters.readonly',
 
-  // ─── URL de découverte de l'API ─────────────────────────────────────────────
-  /** Document de découverte de l'API Search Console */
+  // ─── API Discovery URL ──────────────────────────────────────────────────────
+  /** Search Console API discovery document */
   DISCOVERY_DOC: 'https://www.googleapis.com/discovery/v1/apis/searchconsole/v1/rest',
 
-  // ─── Paramètres de l'API Search Console ────────────────────────────────────
+  // ─── Search Console API Settings ───────────────────────────────────────────
   API: {
-    /** Nombre maximum de résultats par requête (max: 25000) */
+    /** Maximum number of results per request */
     ROW_LIMIT: 20,
 
-    /** Dimensions disponibles pour les requêtes */
+    /** Available dimensions for queries */
     DIMENSIONS: {
       QUERY: 'query',
       PAGE: 'page',
@@ -116,16 +130,16 @@ const CONFIG = {
       SEARCH_APPEARANCE: 'searchAppearance',
     },
 
-    /** Types de recherche */
+    /** Search type */
     SEARCH_TYPE: 'web',
   },
 
-  // ─── Paramètres de l'interface ──────────────────────────────────────────────
+  // ─── UI Settings ────────────────────────────────────────────────────────────
   UI: {
-    /** Nombre de jours par défaut dans la période d'analyse */
+    /** Default number of days in the analysis period */
     DEFAULT_PERIOD_DAYS: 28,
 
-    /** Décalage en jours depuis aujourd'hui pour la date de fin (les données ont ~2j de délai) */
+    /** Day offset from today for the end date (Search Console data has ~2 day delay) */
     DATE_OFFSET_DAYS: 3,
   },
 };

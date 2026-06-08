@@ -1,28 +1,28 @@
 /**
  * auth.js
- * Gestion de l'authentification Google OAuth 2.0
- * Utilise la bibliothèque Google Identity Services (GIS)
+ * Google OAuth 2.0 authentication management
+ * Uses the Google Identity Services (GIS) library
  */
 
 import CONFIG from './config.js';
 
 /**
- * Module d'authentification — pattern module révélateur
+ * Authentication module — revealing module pattern
  */
 const Auth = (() => {
-  // ─── État interne ──────────────────────────────────────────────────────────
-  let _tokenClient = null;     // Client de token GIS
-  let _accessToken = null;     // Token d'accès courant
-  let _tokenExpiry = null;     // Timestamp d'expiration du token
-  let _onAuthCallback = null;  // Callback appelé après authentification réussie
-  let _gapiReady = false;      // État de chargement de gapi
-  let _gisReady = false;       // État de chargement de GIS
+  // ─── Internal state ────────────────────────────────────────────────────────
+  let _tokenClient = null;     // GIS token client
+  let _accessToken = null;     // Current access token
+  let _tokenExpiry = null;     // Token expiration timestamp
+  let _onAuthCallback = null;  // Callback invoked after successful authentication
+  let _gapiReady = false;      // GAPI load state
+  let _gisReady = false;       // GIS load state
 
-  // ─── Initialisation ────────────────────────────────────────────────────────
+  // ─── Initialization ────────────────────────────────────────────────────────
 
   /**
-   * Initialise le client GAPI (Google API Client)
-   * Charge le discovery doc de Search Console
+   * Initialize the GAPI (Google API Client)
+   * Loads the Search Console discovery doc
    */
   const _initGapiClient = async () => {
     await new Promise((resolve, reject) => {
@@ -35,13 +35,13 @@ const Auth = (() => {
     });
 
     _gapiReady = true;
-    console.log('[Auth] GAPI client initialisé');
+    console.log('[Auth] GAPI client initialized');
     _checkBothReady();
   };
 
   /**
-   * Initialise le client OAuth 2.0 via Google Identity Services
-   * Utilise le flux "Authorization Code" avec popup
+   * Initialize the OAuth 2.0 client via Google Identity Services
+   * Uses the "Authorization Code" flow with popup
    */
   const _initGisClient = () => {
     _tokenClient = google.accounts.oauth2.initTokenClient({
@@ -51,43 +51,43 @@ const Auth = (() => {
     });
 
     _gisReady = true;
-    console.log('[Auth] GIS client initialisé');
+    console.log('[Auth] GIS client initialized');
     _checkBothReady();
   };
 
   /**
-   * Vérifie si les deux clients sont prêts et signale l'application
+   * Check if both clients are ready and notify the application
    */
   const _checkBothReady = () => {
     if (_gapiReady && _gisReady) {
-      console.log('[Auth] Les deux clients sont prêts');
+      console.log('[Auth] Both clients are ready');
       document.dispatchEvent(new CustomEvent('auth:ready'));
     }
   };
 
   /**
-   * Traite la réponse du token OAuth
-   * @param {Object} response - Réponse de Google Identity Services
+   * Handle the OAuth token response
+   * @param {Object} response - Google Identity Services response
    */
   const _handleTokenResponse = (response) => {
     if (response.error) {
-      console.error('[Auth] Erreur token:', response.error);
+      console.error('[Auth] Token error:', response.error);
       document.dispatchEvent(new CustomEvent('auth:error', {
         detail: { message: _getErrorMessage(response.error) }
       }));
       return;
     }
 
-    // Stocker le token et son expiration
+    // Store token and its expiration
     _accessToken = response.access_token;
     _tokenExpiry = Date.now() + (response.expires_in * 1000);
 
-    // Appliquer le token au client GAPI
+    // Apply token to GAPI client
     gapi.client.setToken({ access_token: _accessToken });
 
-    console.log('[Auth] Authentification réussie, token valide pour', response.expires_in, 'secondes');
+    console.log('[Auth] Authentication successful, token valid for', response.expires_in, 'seconds');
 
-    // Notifier l'application
+    // Notify application
     if (_onAuthCallback) {
       _onAuthCallback(_accessToken);
     }
@@ -98,35 +98,35 @@ const Auth = (() => {
   };
 
   /**
-   * Traduit les codes d'erreur OAuth en messages lisibles
-   * @param {string} errorCode - Code d'erreur OAuth
-   * @returns {string} Message d'erreur en français
+   * Translate OAuth error codes into readable messages
+   * @param {string} errorCode - OAuth error code
+   * @returns {string} Error message
    */
   const _getErrorMessage = (errorCode) => {
     const messages = {
-      'access_denied': 'Accès refusé. Veuillez autoriser l\'accès à Search Console.',
-      'invalid_client': 'Client ID invalide. Vérifiez votre configuration dans config.js.',
-      'redirect_uri_mismatch': 'URI de redirection non autorisée. Ajoutez localhost à Google Cloud Console.',
-      'invalid_scope': 'Scope invalide. Vérifiez les permissions configurées.',
+      'access_denied': 'Access denied. Please authorize access to Search Console.',
+      'invalid_client': 'Invalid Client ID. Check your configuration in config.js.',
+      'redirect_uri_mismatch': 'Unauthorized redirect URI. Add localhost to Google Cloud Console.',
+      'invalid_scope': 'Invalid scope. Check the configured permissions.',
     };
-    return messages[errorCode] || `Erreur d'authentification: ${errorCode}`;
+    return messages[errorCode] || `Authentication error: ${errorCode}`;
   };
 
-  // ─── API publique ──────────────────────────────────────────────────────────
+  // ─── Public API ────────────────────────────────────────────────────────────
 
   /**
-   * Initialise les deux clients Google (GAPI + GIS)
-   * Doit être appelé une fois que les scripts Google sont chargés
-   * @param {Function} onAuthSuccess - Callback appelé après connexion réussie
+   * Initialize both Google clients (GAPI + GIS)
+   * Must be called once Google scripts are loaded
+   * @param {Function} onAuthSuccess - Callback called after successful login
    */
   const init = (onAuthSuccess) => {
     _onAuthCallback = onAuthSuccess;
 
-    // Initialiser GAPI et GIS en parallèle
+    // Initialize GAPI and GIS in parallel
     _initGapiClient().catch(err => {
-      console.error('[Auth] Erreur init GAPI:', err);
+      console.error('[Auth] GAPI init error:', err);
       document.dispatchEvent(new CustomEvent('auth:error', {
-        detail: { message: 'Impossible de charger la bibliothèque Google API. Vérifiez votre clé API.' }
+        detail: { message: 'Failed to load Google API library. Check your API key.' }
       }));
     });
 
@@ -134,33 +134,33 @@ const Auth = (() => {
   };
 
   /**
-   * Déclenche le flux de connexion Google OAuth
-   * Ouvre une popup de sélection de compte Google
+   * Trigger the Google OAuth login flow
+   * Opens a Google account selection popup
    */
   const signIn = () => {
     if (!_tokenClient) {
-      console.error('[Auth] Token client non initialisé');
+      console.error('[Auth] Token client not initialized');
       return;
     }
 
-    // Si un token valide existe déjà, le réutiliser directement
+    // If a valid token already exists, reuse it directly
     if (_accessToken && _tokenExpiry && Date.now() < _tokenExpiry) {
-      console.log('[Auth] Token existant réutilisé');
+      console.log('[Auth] Existing token reused');
       if (_onAuthCallback) _onAuthCallback(_accessToken);
       return;
     }
 
-    // Demander un nouveau token
+    // Request a new token
     _tokenClient.requestAccessToken({ prompt: 'consent' });
   };
 
   /**
-   * Déconnecte l'utilisateur et révoque le token
+   * Sign out user and revoke token
    */
   const signOut = () => {
     if (_accessToken) {
       google.accounts.oauth2.revoke(_accessToken, () => {
-        console.log('[Auth] Token révoqué');
+        console.log('[Auth] Token revoked');
       });
     }
 
@@ -169,11 +169,11 @@ const Auth = (() => {
     gapi.client.setToken(null);
 
     document.dispatchEvent(new CustomEvent('auth:signout'));
-    console.log('[Auth] Déconnexion effectuée');
+    console.log('[Auth] Signed out');
   };
 
   /**
-   * Vérifie si l'utilisateur est connecté avec un token valide
+   * Check if user is logged in with a valid token
    * @returns {boolean}
    */
   const isSignedIn = () => {
@@ -181,7 +181,7 @@ const Auth = (() => {
   };
 
   /**
-   * Retourne le token d'accès courant
+   * Return the current access token
    * @returns {string|null}
    */
   const getAccessToken = () => _accessToken;
