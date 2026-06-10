@@ -59,7 +59,7 @@ const PAGE = {
 // Textes pédagogiques affichés juste après chaque titre de section
 const LEGENDS = {
   summary: [
-    '📌 How to read this summary?',
+    ' How to read this summary?',
     'Clicks: the number of times a user clicked on your site in Google.',
     'Impressions: the number of times your site appeared in search results (even without a click).',
     'CTR (click-through rate): the proportion of people who clicked after seeing your site. Ex: 5% = 5 clicks per 100 impressions.',
@@ -67,27 +67,27 @@ const LEGENDS = {
     'The arrows indicate the change compared to the previous period of the same duration.',
   ],
   comparison: [
-    '📌 How to read this table?',
+    ' How to read this table?',
     'Each row compares the period you have chosen with the previous period of the same duration.',
     'An increase in clicks and impressions is positive. For position, a number that decreases is good news (you are moving up in Google).',
   ],
   queries: [
-    '📌 What is a query?',
+    ' What is a query?',
     'A query is the word or phrase that the user typed into Google before arriving on your site.',
     'This table shows the 20 queries that generate the most clicks. These are the topics for which your site is most visible.',
   ],
   pages: [
-    '📌 What does this table show ?',
+    ' What does this table show ?',
     'Each row corresponds to a page on your site. The pages listed here are those that appear most often in Google and receive the most visitors.',
     'URL = web address of a page on your site.',
   ],
   countries: [
-    '📌 How to interpret geographic distribution ?',
+    ' How to interpret geographic distribution ?',
     'This table shows which countries users found your site in Google.',
     'Useful for knowing if your audience is local, national or international.',
   ],
   devices: [
-    '📌 Devices used by your visitors',
+    ' Devices used by your visitors',
     'Desktop = desktop or laptop computer.',
     'Mobile = smartphone. Tablet = iPad or equivalent.',
     'If the majority of your visitors come on mobile, your site must be well optimized for small screens.',
